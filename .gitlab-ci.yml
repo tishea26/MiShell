@@ -1,5 +1,6 @@
 stages:
   - build
+  - utest
   - test
 
 build:
@@ -11,6 +12,14 @@ build:
     paths:
       - mishell
     expire_in: 1 hour
+
+utest:
+  stage: utest
+  image: gcc:latest
+  dependencies:
+    - build
+  script:
+    - make utest
 
 test:
   stage: test
