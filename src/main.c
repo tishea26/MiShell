@@ -4,8 +4,8 @@
 #include <signal.h>
 #include <unistd.h>
 
-#include "test_minishell/fauxparser.h"
-#include "test_minishell/fauxexecutor.h" 
+#include "fauxparser.h"
+#include "fauxexecutor.h" 
 
 #define PROMPT "Mishell> "
 #define MAX_LINE_LEN 4096                              //utile si on utilise fgets
