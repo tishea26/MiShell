@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include "token.h"
+
+int main(void) {
+    printf("Début test de la structure de chaîne de token...\n");
+    tok_chain *chaine0 = create_tok_chain(ARG, "ls");
+    append_tok_chain(chaine0, ARG, "-l");
+    print_tok_chain(chaine0);
+
+    tok_chain *chaine1 = create_tok_chain(ARG, "cmd1");
+    append_tok_chain(chaine1, PIPE, "|");
+    append_tok_chain(chaine1, ARG, "cmd2");
+    print_tok_chain(chaine1);
+
+    free_tok_chain(chaine0);
+    free_tok_chain(chaine1);
+
+    printf("Fin du test chaîne de token.\n");
+    return 0;
+}
