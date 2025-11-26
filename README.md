@@ -14,6 +14,7 @@ Groupe 25 - 4 membres :
 Ce projet suit une structure classique de projet C :
 - `src/` : Fichiers de code source (.c)
 - `include/` : Fichiers d'en-tête (.h)
+- `build/` : Fichiers objets (.o)
 - `Makefile` : Script de compilation
 - `README.md` : Ce fichier
 - `GP/` : Fichiers de gestion de projet (ex. diagramme de Gantt)
