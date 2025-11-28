@@ -12,8 +12,14 @@ int main(void) {
     append_tok_chain(chaine1, ARG, "cmd2");
     print_tok_chain(chaine1);
 
+    tok_chain *chaine2 = create_tok_chain(ARG, "cmd1");
+    append_tok_chain(chaine2, PIPE, "|");
+    append_tok_chain(chaine2, PIPE, "|");
+    print_tok_chain(chaine2);
+
     free_tok_chain(chaine0);
     free_tok_chain(chaine1);
+    free_tok_chain(chaine2);    
 
     printf("Fin du test chaîne de token.\n");
     return 0;

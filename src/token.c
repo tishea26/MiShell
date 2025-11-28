@@ -8,20 +8,21 @@ tok_chain *create_tok_chain(tok_type type, char *value) {
     
     new_tok_ch->type = type;
 
-    if (type == ARG) {
-        new_tok_ch->value = malloc(sizeof(char) * (strlen(value)+1));
-        strcpy(new_tok_ch->value, value); // On copie pour éviter les problèmes.
-    } else {
-        new_tok_ch->value = NULL; // Attention quand ça va free si NULL.
-    }
+    new_tok_ch->value = malloc(sizeof(char) * (strlen(value)+1));
+    strcpy(new_tok_ch->value, value); // On copie pour éviter les problèmes.
+    // Attention quand ça va free si NULL.
 
     new_tok_ch->next = NULL;
     return new_tok_ch;
 }
 
 void append_tok_chain(tok_chain *chain, tok_type type, char *value) {
-    tok_chain *new_tok_ch = create_tok_chain(type, value);
-    chain->next = new_tok_ch;
+    if (chain->next == NULL) {
+        tok_chain *new_tok_ch = create_tok_chain(type, value);
+        chain->next = new_tok_ch;    
+    } else {
+        append_tok_chain(chain->next, type, value);
+    }    
 }
 
 void free_tok_chain(tok_chain *chain) {
@@ -39,7 +40,7 @@ void print_tok_chain(tok_chain *chain) {
         if (chain->next != NULL) { // Pas la fin
             printf("%s, ", chain->value);
         } else {
-            printf("%s\n", chain->value);
+            printf("%s.\n", chain->value);
         }
         print_tok_chain(chain->next);
     }
