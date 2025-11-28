@@ -21,6 +21,6 @@ tok_chain *create_tok_chain(tok_type type, char *value);
 tok_chain *append_tok_chain(tok_chain *chain, tok_type type, char *value);
 void free_tok_chain(tok_chain *chain);
 void print_tok_chain(tok_chain *chain);
-tok_chain *lexer(char *line);
+tok_chain *lexer(const char *line);
 
 #endif

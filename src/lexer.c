@@ -56,7 +56,7 @@ void print_tok_chain(tok_chain *chain) {
     }
 }
 
-tok_chain *lexer(char *line) {
+tok_chain *lexer(const char *line) {
     int i = 0;
     tok_chain *chain = NULL;
 
@@ -75,7 +75,6 @@ tok_chain *lexer(char *line) {
         if (line[i] == '|' || line[i] == '<' || line[i] == '>') {
             switch (line[i]) {
                 case '|':
-                    /* code */
                     chain = append_tok_chain(chain, PIPE, "|");
                     break;
                 case '<':
@@ -104,6 +103,7 @@ tok_chain *lexer(char *line) {
             strncpy(buffer, &line[arg_start], arg_size);
             buffer[arg_size] = '\0';
 
+            // On pourrait aussi transformer la commande "fin" en token, à voir...
             chain = append_tok_chain(chain, ARG, buffer);
 
             free(buffer);
