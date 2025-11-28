@@ -58,43 +58,56 @@ void print_tok_chain(tok_chain *chain) {
 
 tok_chain *lexer(char *line) {
     int i = 0;
-    tok_chain *chain = create_tok_chain(ARG, "Start");
+    tok_chain *chain = NULL;
 
-    // Pour le moment, c'est ma condition de fin mais ça risque de bug...
     while (line[i] != '\0') {
-        // Petit print des familles
-        printf("On lit: %c\n", line[i]);
+        // On ignore les espaces et tabulations
+        while (line[i] == ' ' || line[i] == '\t') {
+            i++;
+        }
+
+        // On peut atteindre la fin dans ce cas donc on vérif
+        if (line[i] == '\0') {
+            break;
+        }
 
         // Détection de caractères spéciaux 
         if (line[i] == '|' || line[i] == '<' || line[i] == '>') {
             switch (line[i]) {
-            case '|':
-                /* code */
-                append_tok_chain(chain, PIPE, "|");
-                break;
-            case '<':
-                append_tok_chain(chain, REDIRECT_IN, "<");
-                break;
-            case '>':
-                append_tok_chain(chain, REDIRECT_OUT, ">");
-                break;
+                case '|':
+                    /* code */
+                    chain = append_tok_chain(chain, PIPE, "|");
+                    break;
+                case '<':
+                    chain = append_tok_chain(chain, REDIRECT_IN, "<");
+                    break;
+                case '>':
+                    chain = append_tok_chain(chain, REDIRECT_OUT, ">");
+                    break;
 
-            default:
-                i--; // On a rien lu donc on ne devra pas décaler juste après
-                break;
+                default:
+                    i--; // On a rien lu donc on ne devra pas décaler juste après
+                    break;
             }
             i++; // Décalage du curseur, celui-ci est annulé si rien n'est lu.
         } else {
-            // On ignore les espaces et tabulations
-            while (line[i] == ' ' || line[i] == '\t') {
+            // On récupère la longueur de l'argument
+            int arg_start = i;
+            int arg_size = 0;
+
+            while (line[i] != ' ' && line[i] != '\0' && line[i] != '\t' && line[i] != '|' && line[i] != '<' && line[i] != '>') {
                 i++;
+                arg_size++;
             }
 
-            // Détection d'arguments
+            char *buffer = malloc(sizeof(char) * (arg_size+1)); 
+            strncpy(buffer, &line[arg_start], arg_size);
+            buffer[arg_size] = '\0';
+
+            chain = append_tok_chain(chain, ARG, buffer);
+
+            free(buffer);
         }
-        
-        
-        
     }
 
     return chain;

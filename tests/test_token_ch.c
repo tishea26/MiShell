@@ -23,10 +23,21 @@ int main(void) {
     chaine3 = append_tok_chain(chaine3, ARG, "World");
     print_tok_chain(chaine3);
 
+    tok_chain *lexed_line0 = lexer("ls -l");
+    print_tok_chain(lexed_line0);
+    tok_chain *lexed_line1 = lexer("cmd0 | cmd1");
+    print_tok_chain(lexed_line1);
+
+    // Libération
     free_tok_chain(chaine0);
     free_tok_chain(chaine1);
     free_tok_chain(chaine2);
     free_tok_chain(chaine3);
+
+    free_tok_chain(lexed_line0);
+    free_tok_chain(lexed_line1);
+
+    // Fin
     printf("Fin du test chaîne de token.\n");
     return 0;
 }

@@ -22,7 +22,11 @@ run: $(TARGET)
 
 utest: $(TARGET)
 
+ltest:
+	gcc -o test ./tests/test_token_ch.c ./src/lexer.c -I ./include/ -Wall -Wextra
+	./test
+
 clean:
-	rm -rf $(OBJ_DIR) $(TARGET)
+	rm -rf $(OBJ_DIR) $(TARGET) test
 
 .PHONY: all run utest clean
