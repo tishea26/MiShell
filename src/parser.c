@@ -11,15 +11,19 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
     command_t *cmd = malloc(sizeof(command_t));
 
     cmd->type = type;
+    argc++; // Le doublon fait augmenter le compte
     cmd->argc = argc;
 
-    // NE PAS OUBLIER DE DOUBLER LE PREMIER ARGUMENT, ça change argc ATTENTION ATTENTION /!\
-
     cmd->argv = malloc(sizeof(char*) * (argc+1));
-    for (int i = 0; i < argc; i++) {
-        // On fait la copie des éléments de la chaîne de tokens
-        cmd->argv[i] = malloc(sizeof(char) * (strlen(chain->value)+1));
-        strcpy(cmd->argv[i], chain->value);
+
+    // On double le premier argument
+    cmd->argv[0] = malloc(sizeof(char) * (strlen(chain->value)+1));
+    strcpy(cmd->argv[0], chain->value);
+    
+    // On fait la copie des éléments de la chaîne de tokens
+    for (int i = 0; i < argc-1; i++) {
+        cmd->argv[i+1] = malloc(sizeof(char) * (strlen(chain->value)+1));
+        strcpy(cmd->argv[i+1], chain->value);
 
         chain = chain->next;
     }
@@ -35,11 +39,19 @@ command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *
     if (cmd == NULL) {
         return create_cmd(type, argc, chain);
     } else {
-        return NULL;
+        // On recherche la fin de la commande
+        command_t *cmd_save = cmd;
+        while (cmd_save->next != NULL) {
+            cmd_save = cmd_save->next;
+        }
+
+        command_t *new_cmd = create_cmd(type, argc, chain);
+        cmd_save->next = new_cmd;
+        return cmd;
     }
 }
 
-command_t *parse_line(tok_chain *chain) {
+command_t *parser(tok_chain *chain) {
     command_t *cmd = NULL;
 
     tok_chain *curr_tok_ch = chain;
@@ -51,12 +63,14 @@ command_t *parse_line(tok_chain *chain) {
     int redirect_count = 0;
 
     while (curr_tok_ch != NULL) {
+        // printf("argc = %d | type = %d\n", argc, curr_tok_ch->type);
         if (curr_tok_ch->type == ARG) {
             // Nouvel argument
             argc++;
 
             // Gestion rapide - Si l'utilisateur tape "fin", on renvoie CMD_EXIT
             if (strcmp(curr_tok_ch->value, "fin") == 0) {
+                free_command(cmd);
                 return create_cmd(CMD_EXIT, 0, NULL);
             }
         } else {
@@ -83,11 +97,14 @@ command_t *parse_line(tok_chain *chain) {
 
             // On réinitialise ici
             start = curr_tok_ch->next;
+            argc = 0;
         }
 
         // Vérification d'erreurs
         // Limites
         if (pipe_count > MAX_PIPE || redirect_count > MAX_REDIRECT) { // Je pourrais améliorer ces conditions pour avoir des erreurs plus détaillées.
+            free_command(cmd);
+            free_tok_chain(chain);
             return create_cmd(CMD_ERROR, -1, NULL);
         }
 
@@ -97,6 +114,9 @@ command_t *parse_line(tok_chain *chain) {
         curr_tok_ch = curr_tok_ch->next;
     }
 
+    // Il faut mettre la dernière commande simple
+    cmd = append_cmd(cmd, CMD_SIMPLE, argc, start);
+
     // On free les tokens
     free_tok_chain(chain);
 
@@ -104,5 +124,27 @@ command_t *parse_line(tok_chain *chain) {
 }
 
 void free_command(command_t *cmd) {
-    free(cmd);
+    if (cmd != NULL) {
+        for (int i = 0; i < cmd->argc+1; i++) {
+            free(cmd->argv[i]);
+        }
+        free(cmd->argv);
+        free_command(cmd->next);
+        free(cmd);
+    }
+}
+
+void print_cmd(command_t *cmd) {
+    if (cmd != NULL) {
+        if (cmd->next != NULL) { // Pas la fin
+            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
+        } else {
+            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
+        }
+
+        for (int i = 0; i < cmd->argc; i++) {
+            printf("argv[%d] = %s\n", i, cmd->argv[i]);
+        }
+        print_cmd(cmd->next);
+    }
 }

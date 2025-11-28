@@ -73,8 +73,8 @@ int main(void){
 
 
         /* 5) Parser la ligne */
-        
-        cmd = parse_line(p);                      //attention a parse_line
+        tok_chain *chain = lexer(p);
+        cmd = parser(chain);                      //attention a parser
         if (cmd == NULL) {                          
             fprintf(stderr, "Erreur: commande invalide\n");
             continue;

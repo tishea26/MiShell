@@ -23,7 +23,7 @@ run: $(TARGET)
 utest: $(TARGET)
 
 ltest:
-	gcc -o test ./tests/test_token_ch.c ./src/lexer.c -I ./include/ -Wall -Wextra
+	gcc -o test ./tests/test_token_ch.c ./src/lexer.c ./src/parser.c -I ./include/ -Wall -Wextra
 	./test
 
 clean:
