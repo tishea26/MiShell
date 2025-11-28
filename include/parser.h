@@ -1,5 +1,6 @@
 #ifndef PARSER_H
 #define PARSER_H
+#include "lexer.h"
 
 typedef enum {
     CMD_SIMPLE,
@@ -9,6 +10,7 @@ typedef enum {
 
 typedef struct {
     command_type_t type;
+    tok_chain *chain;
 } command_t;
 
 /**

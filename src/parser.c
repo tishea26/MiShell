@@ -15,10 +15,13 @@ command_t *create_cmd(command_type_t type) {
 }
 
 command_t *parse_line(const char *line) {
-    // Si l'utilisateur tape "fin", on renvoie CMD_EXIT
+    // Gestion rapide - Si l'utilisateur tape "fin", on renvoie CMD_EXIT
     if (strcmp(line, "fin") == 0) {
         return create_cmd(CMD_EXIT);
     }
+
+    // Réel parsing :
+    
 
     // Sinon, commande simple
     return create_cmd(CMD_SIMPLE);

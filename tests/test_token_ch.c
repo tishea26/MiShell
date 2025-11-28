@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "token.h"
+#include "lexer.h"
 
 int main(void) {
     printf("Début test de la structure de chaîne de token...\n");
@@ -17,10 +17,16 @@ int main(void) {
     append_tok_chain(chaine2, PIPE, "|");
     print_tok_chain(chaine2);
 
+    tok_chain *chaine3 = NULL;
+    chaine3 = append_tok_chain(chaine3, ARG, "Hello");
+    chaine3 = append_tok_chain(chaine3, REDIRECT_IN, "<");
+    chaine3 = append_tok_chain(chaine3, ARG, "World");
+    print_tok_chain(chaine3);
+
     free_tok_chain(chaine0);
     free_tok_chain(chaine1);
-    free_tok_chain(chaine2);    
-
+    free_tok_chain(chaine2);
+    free_tok_chain(chaine3);
     printf("Fin du test chaîne de token.\n");
     return 0;
 }
