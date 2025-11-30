@@ -7,7 +7,7 @@ SOURCES = $(wildcard $(SRC_DIR)/*.c)
 SRC_LIB = $(filter-out $(SRC_DIR)/main.c, $(SOURCES))
 OBJECTS_LIB = $(SRC_LIB:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 LIB = $(OBJ_DIR)/libmishell.a
-TARGET = $(OBJ_DIR)/mishell
+TARGET = mishell
 TEST_SOURCES = $(wildcard $(TEST_DIR)/*.c)
 TEST_OBJECTS = $(TEST_SOURCES:$(TEST_DIR)/%.c=$(OBJ_DIR)/%.o)
 TEST_EXECS = $(TEST_SOURCES:$(TEST_DIR)/%.c=$(OBJ_DIR)/%)
