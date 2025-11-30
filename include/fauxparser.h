@@ -1,5 +1,5 @@
-#ifndef PARSER_H
-#define PARSER_H
+#ifndef FPARSER_H
+#define FPARSER_H
 
 typedef enum {
     CMD_SIMPLE,
