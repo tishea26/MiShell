@@ -1,5 +1,9 @@
+# ignore everything in build folder
+build/
+
 # Object files
 *.o
+*.a
 
 # Main exe
 mishell
