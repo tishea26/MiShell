@@ -1,0 +1,80 @@
+#ifndef FUNCC_H
+#define FUNCC_H
+
+#include <stdio.h>
+#include <time.h>
+
+//These functions implement the C part functionalities
+
+/**
+ * @brief Reads /proc/sys/kernel/hostname to get the system hostname.
+ * @return A pointer to a string containing the hostname. NULL if an error occurs.
+ */
+char *get_hostname();
+
+/**
+ * @brief Reads /proc/sys/kernel/osrelease to get the kernel version.
+ * @return A pointer to a string containing the kernel version. NULL if an error occurs.
+ */
+char *get_kernel_version();
+
+/**
+ * @brief Reads /proc/cpuinfo to get the CPU architecture.
+ * @return A pointer to a string containing the CPU architecture. NULL if an error occurs.
+ */
+char *get_cpu_arch();
+
+/**
+ * @brief Gets the current system time.
+ * @return A time_t value representing the current system time.
+ */
+time_t get_system_time();
+
+/**
+ * @brief Reads /proc/uptime to get the system uptime.
+ * @param days Pointer to an integer to store the number of days.
+ * @param hours Pointer to an integer to store the number of hours.
+ * @param minutes Pointer to an integer to store the number of minutes.
+ * @param seconds Pointer to an integer to store the number of seconds.
+ */
+void get_uptime(int *days, int *hours, int *minutes, int *seconds);
+
+/**
+ * @brief Reads /proc/loadavg to get the system load averages.
+ * @param load1 Pointer to a double to store the 1-minute load average.
+ * @param load5 Pointer to a double to store the 5-minute load average.
+ * @param load15 Pointer to a double to store the 15-minute load average.
+ */
+void get_load_average(double *load1, double *load5, double *load15);
+
+/**
+ * @brief Displays system information including hostname, kernel version, CPU architecture, uptime, and load averages.
+ * with the format:
+ * <hostname> <kernel-version> <architecture>
+ * <time> up <days> days, <hh>:<mm>
+ * Load : <1-min> - <5-min> - <15-min>
+ */
+void myinfo();
+
+/**
+ * @brief Displays the environment variables along with the current process ID by reading /proc/[pid]/environ.
+ * @param pid A string representing the current process ID.
+ */
+void myenv(char *pid);
+
+/**
+ * @brief Displays memory mapping information for the specified process ID by reading /proc/[pid]/maps.
+ * @param pid A string representing the process ID.
+ */
+void mymaps(char *pid);
+
+/**
+ * @brief Dumps the memory content of a specified process between given start and end addresses to the provided output file.
+ * @param pid A string representing the process ID.
+ * @param start A string representing the start address.
+ * @param end A string representing the end address.
+ * @param output A FILE pointer to the output file where the memory dump will be written.
+ */
+void mydump(int pid, char *start, char *end, FILE *output);
+
+#endif  
