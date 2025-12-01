@@ -32,6 +32,10 @@ run: $(TARGET)
 utest: $(OBJ_DIR) $(LIB) $(TEST_EXECS)
 	$(foreach exec, $(TEST_EXECS), ./$(exec);)
 
+ltest:
+	gcc -o test_token_ch ./test/test_token_ch.c ./src/lexer.c ./src/parser.c -I ./include/ -Wall -Wextra
+	./test_token_ch
+
 $(OBJ_DIR)/%: $(OBJ_DIR)/%.o $(LIB) | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
