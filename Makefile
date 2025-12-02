@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude
+CFLAGS = -Wall -Wextra -Iinclude -g -fsanitize=address
 SRC_DIR = src
 OBJ_DIR = build
 TEST_DIR = test

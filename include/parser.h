@@ -33,13 +33,6 @@ command_t *generate_cmd(command_t cmd, command_type_t type, int argc, tok_chain 
 command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *chain);
 
 /**
- * @brief Cette fonction parse une chaîne de caractères passée à MiShell
- * @param line La chaîne de caractères à parser
- * @return Elle renvoie les caractéristiques de la commande parsée
- */
-command_t *parser(tok_chain *chain);
-
-/**
  * @brief Libère la mémoire allouée pour le struct command_t passé en argument
  * @param cmd La commande à libérer
  */
@@ -49,5 +42,12 @@ void free_command(command_t *cmd);
  * à rédiger
  */
 void print_cmd(command_t *cmd);
+
+/**
+ * @brief Cette fonction parse une chaîne de caractères passée à MiShell
+ * @param line La chaîne de caractères à parser
+ * @return Elle renvoie les caractéristiques de la commande parsée
+ */
+command_t *parser(tok_chain *chain);
 
 #endif

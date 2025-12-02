@@ -51,6 +51,33 @@ command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *
     }
 }
 
+void free_command(command_t *cmd) {
+    if (cmd != NULL) {
+        // On free les arguments de la chaîne d'arguments argv
+        for (int i = 0; i < cmd->argc+1; i++) {
+            free(cmd->argv[i]);
+        }
+        free(cmd->argv); // On free le tableau
+        free_command(cmd->next);
+        free(cmd);
+    }
+}
+
+void print_cmd(command_t *cmd) {
+    if (cmd != NULL) {
+        if (cmd->next != NULL) { // Pas la fin
+            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
+        } else {
+            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
+        }
+
+        for (int i = 0; i < cmd->argc; i++) {
+            printf("argv[%d] = %s\n", i, cmd->argv[i]);
+        }
+        print_cmd(cmd->next);
+    }
+}
+
 command_t *parser(tok_chain *chain) {
     command_t *cmd = NULL;
 
@@ -63,14 +90,14 @@ command_t *parser(tok_chain *chain) {
     int redirect_count = 0;
 
     while (curr_tok_ch != NULL) {
-        // printf("argc = %d | type = %d\n", argc, curr_tok_ch->type);
+        printf("argc = %d | type = %d\n", argc, curr_tok_ch->type);
         if (curr_tok_ch->type == ARG) {
             // Nouvel argument
             argc++;
 
             // Gestion rapide - Si l'utilisateur tape "fin", on renvoie CMD_EXIT
             if (strcmp(curr_tok_ch->value, "fin") == 0) {
-                free_command(cmd);
+                free_command(cmd); // Il faut free si on a déjà commencé à la générer.
                 return create_cmd(CMD_EXIT, 0, NULL);
             }
         } else {
@@ -103,8 +130,7 @@ command_t *parser(tok_chain *chain) {
         // Vérification d'erreurs
         // Limites
         if (pipe_count > MAX_PIPE || redirect_count > MAX_REDIRECT) { // Je pourrais améliorer ces conditions pour avoir des erreurs plus détaillées.
-            free_command(cmd);
-            free_tok_chain(chain);
+            free_command(cmd);  // Il faut free si on a déjà commencé à la générer.
             return create_cmd(CMD_ERROR, -1, NULL);
         }
 
@@ -117,34 +143,5 @@ command_t *parser(tok_chain *chain) {
     // Il faut mettre la dernière commande simple
     cmd = append_cmd(cmd, CMD_SIMPLE, argc, start);
 
-    // On free les tokens
-    free_tok_chain(chain);
-
     return cmd;
-}
-
-void free_command(command_t *cmd) {
-    if (cmd != NULL) {
-        for (int i = 0; i < cmd->argc+1; i++) {
-            free(cmd->argv[i]);
-        }
-        free(cmd->argv);
-        free_command(cmd->next);
-        free(cmd);
-    }
-}
-
-void print_cmd(command_t *cmd) {
-    if (cmd != NULL) {
-        if (cmd->next != NULL) { // Pas la fin
-            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
-        } else {
-            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
-        }
-
-        for (int i = 0; i < cmd->argc; i++) {
-            printf("argv[%d] = %s\n", i, cmd->argv[i]);
-        }
-        print_cmd(cmd->next);
-    }
 }
