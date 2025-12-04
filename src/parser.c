@@ -11,14 +11,20 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
     command_t *cmd = malloc(sizeof(command_t));
 
     cmd->type = type;
-    argc++; // Le doublon fait augmenter le compte
-    cmd->argc = argc;
 
-    cmd->argv = malloc(sizeof(char*) * (argc+1));
+    if (argc > 0) { // S'il n'y a pas d'argument alors pas de malloc.
+        argc++; // Le doublon fait augmenter le compte
+        cmd->argc = argc;
 
-    // On double le premier argument
-    cmd->argv[0] = malloc(sizeof(char) * (strlen(chain->value)+1));
-    strcpy(cmd->argv[0], chain->value);
+        cmd->argv = malloc(sizeof(char*) * (argc+1));
+
+        // On double le premier argument
+        cmd->argv[0] = malloc(sizeof(char) * (strlen(chain->value)+1));
+        strcpy(cmd->argv[0], chain->value);
+    } else {
+        cmd->argc = 0;
+        cmd->argv = NULL;
+    }
     
     // On fait la copie des éléments de la chaîne de tokens
     for (int i = 0; i < argc-1; i++) {
@@ -27,8 +33,9 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
 
         chain = chain->next;
     }
-    // On aura toujours argv[argc] = NULL
-    cmd->argv[argc] = NULL;
+
+    // On aura toujours argv[argc] = NULL sauf si pas d'arguments
+    if (cmd->argv != NULL) cmd->argv[argc] = NULL;
 
     cmd->next = NULL;
 
@@ -54,10 +61,12 @@ command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *
 void free_command(command_t *cmd) {
     if (cmd != NULL) {
         // On free les arguments de la chaîne d'arguments argv
-        for (int i = 0; i < cmd->argc+1; i++) {
-            free(cmd->argv[i]);
+        if (cmd->argc > 0) {
+            for (int i = 0; i < cmd->argc+1; i++) {
+                free(cmd->argv[i]);
+            }
         }
-        free(cmd->argv); // On free le tableau
+        if (cmd->argv != NULL) free(cmd->argv); // On free le tableau
         free_command(cmd->next);
         free(cmd);
     }

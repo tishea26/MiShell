@@ -42,8 +42,8 @@ int main(void) {
     if (DEBUG) print_cmd(cmd0);
     command_t *cmd1 = parser(lexed_line1);
     if (DEBUG) print_cmd(cmd1);
-    //command_t *cmd2 = parser(lexed_line2);
-    //if (DEBUG) print_cmd(cmd2);
+    command_t *cmd2 = parser(lexed_line2);
+    if (DEBUG) print_cmd(cmd2);
     command_t *cmd3 = parser(lexed_line3);
     if (DEBUG) print_cmd(cmd3);
 
@@ -53,13 +53,15 @@ int main(void) {
     free_tok_chain(chaine2);
     free_tok_chain(chaine3);
 
-    //free_tok_chain(lexed_line0);
-    //free_tok_chain(lexed_line1);
-
     free_command(cmd0);
     free_command(cmd1);
-    //free_command(cmd2);
+    free_command(cmd2);
     free_command(cmd3);
+
+    free_tok_chain(lexed_line0);
+    free_tok_chain(lexed_line1);
+    free_tok_chain(lexed_line2);
+    free_tok_chain(lexed_line3);
 
     // Fin
     printf("Fin test Lexer/Parser.\n");
