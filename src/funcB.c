@@ -8,6 +8,60 @@
 #include <fcntl.h>
 #include "parser.h"
 
+
+int setup_redirections(const char *infile, const char *outfile) {
+    int fd;
+    if (infile) {
+        fd = open(infile, O_RDONLY);
+        if (fd < 0) {
+            perror("open infile");
+            return -1;
+        }
+        if (dup2(fd, STDIN_FILENO) < 0) {
+            perror("dup2 infile");
+            close(fd);
+            return -1;
+        }
+        close(fd);
+    }
+
+    if (outfile) {
+        int flags = O_WRONLY | O_CREAT | O_TRUNC;
+        fd = open(outfile, flags, 0644);
+        if (fd < 0) {
+            perror("open outfile");
+            return -1;
+        }
+        if (dup2(fd, STDOUT_FILENO) < 0) {
+            perror("dup2 outfile");
+            close(fd);
+            return -1;
+        }
+        close(fd);
+    }
+    return 0;
+}
+
+int apply_redirections_from_command(command_t *cmd) {
+    const char *infile = NULL;
+    const char *outfile = NULL;
+
+    if (cmd->type == CMD_TOREDIR_IN) {
+        if (!cmd->next || !cmd->next->argv || !cmd->next->argv[0]) {
+            errno = EINVAL;
+            return -1;
+        }
+        infile = cmd->next->argv[0];
+    } else if (cmd->type == CMD_TOREDIR_OUT) {
+        if (!cmd->next || !cmd->next->argv || !cmd->next->argv[0]) {
+            errno = EINVAL;
+            return -1;
+        }
+        outfile = cmd->next->argv[0];
+    }
+    return setup_redirections(infile, outfile);
+}
+
 int run_simple(command_t *cmd) { //cas : une seule commande A
     pid_t pid = fork();
         if (pid < 0) {
@@ -44,7 +98,8 @@ int run_pipeline(command_t *cmd) { // cas : exactement 2 commandes (A | B)
     pid_t pidA = fork();
     if (pidA < 0) {
         perror("fork");
-        close(fd[0]); close(fd[1]);
+        close(fd[0]); 
+        close(fd[1]);
         return -1;
     }
 
@@ -106,59 +161,6 @@ int run_pipeline(command_t *cmd) { // cas : exactement 2 commandes (A | B)
     }
     // retourner le code de sortie du dernier processus (B) si possible
     return WIFEXITED(statusB) ? WEXITSTATUS(statusB) : -1;
-}
-
-int setup_redirections(const char *infile, const char *outfile) {
-    int fd;
-    if (infile) {
-        fd = open(infile, O_RDONLY);
-        if (fd < 0) {
-            perror("open infile");
-            return -1;
-        }
-        if (dup2(fd, STDIN_FILENO) < 0) {
-            perror("dup2 infile");
-            close(fd);
-            return -1;
-        }
-        close(fd);
-    }
-
-    if (outfile) {
-        int flags = O_WRONLY | O_CREAT | O_TRUNC;
-        fd = open(outfile, flags, 0644);
-        if (fd < 0) {
-            perror("open outfile");
-            return -1;
-        }
-        if (dup2(fd, STDOUT_FILENO) < 0) {
-            perror("dup2 outfile");
-            close(fd);
-            return -1;
-        }
-        close(fd);
-    }
-    return 0;
-}
-
-int apply_redirections_from_command(command_t *cmd) {
-    const char *infile = NULL;
-    const char *outfile = NULL;
-
-    if (cmd->type == CMD_TOREDIR_IN) {
-        if (!cmd->next || !cmd->next->argv || !cmd->next->argv[0]) {
-            errno = EINVAL;
-            return -1;
-        }
-        infile = cmd->next->argv[0];
-    } else if (cmd->type == CMD_TOREDIR_OUT) {
-        if (!cmd->next || !cmd->next->argv || !cmd->next->argv[0]) {
-            errno = EINVAL;
-            return -1;
-        }
-        outfile = cmd->next->argv[0];
-    }
-    return setup_redirections(infile, outfile);
 }
 
 // dispatcher : appelle la bonne fonction selon la tête de liste command_t
