@@ -75,12 +75,13 @@ int main(void){
         /* 5) Parser la ligne */
         tok_chain *chain = lexer(p);
         cmd = parser(chain);                      //attention a parser
+        print_cmd(cmd);
         if (cmd == NULL) {                          
             fprintf(stderr, "Erreur: commande invalide\n");
             continue;
         }
         
-
+        free_tok_chain(chain);
 
         /* 6) Vérifier si c'est une commande de sortie (ex: "fin") */
         if (cmd->type == CMD_EXIT) {                                      //==> type de commande exit #######################

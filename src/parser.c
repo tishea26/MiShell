@@ -99,7 +99,6 @@ command_t *parser(tok_chain *chain) {
     int redirect_count = 0;
 
     while (curr_tok_ch != NULL) {
-        printf("argc = %d | type = %d\n", argc, curr_tok_ch->type);
         if (curr_tok_ch->type == ARG) {
             // Nouvel argument
             argc++;
