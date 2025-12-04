@@ -1,2 +1,6 @@
-# Object files
-*.o
+# ignore everything in build folder
+build/
+
+# just in case
+*/o
+*/a
