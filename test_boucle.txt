@@ -11,4 +11,4 @@ lignes avec espace ==> espace ignoré
 
 commande executée:
 
-gcc main.c test_minishell/fauxparser.c test_minishell/fauxexecutor.c -o mishell
+gcc main.c test_minishell/parser.c test_minishell/fauxexecutor.c -o mishell
