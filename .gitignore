@@ -4,3 +4,6 @@ build/
 # just in case
 */o
 */a
+
+# ignore executable
+mishell

@@ -1,6 +1,7 @@
 #ifndef FUNCC_H
 #define FUNCC_H
 
+#include <string.h>
 #include <stdio.h>
 #include <time.h>
 
