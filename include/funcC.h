@@ -9,21 +9,28 @@
 
 /**
  * @brief Reads /proc/sys/kernel/hostname to get the system hostname.
- * @return A pointer to a string containing the hostname. NULL if an error occurs.
+ * 
+ * @param buffer A pointer to a buffer where the hostname will be stored.
+ * @param size The size of the buffer.
+ * @return An integer indicating success (1) or failure (0).
  */
-char *get_hostname();
+int get_hostname(char *buffer, size_t size);
 
 /**
  * @brief Reads /proc/sys/kernel/osrelease to get the kernel version.
- * @return A pointer to a string containing the kernel version. NULL if an error occurs.
+ * @param buffer A pointer to a buffer where the kernel version will be stored.
+ * @param size The size of the buffer.
+ * @return An integer indicating success (1) or failure (0).
  */
-char *get_kernel_version();
+int get_kernel_version(char *buffer, size_t size);
 
 /**
  * @brief Reads /proc/cpuinfo to get the CPU architecture.
- * @return A pointer to a string containing the CPU architecture. NULL if an error occurs.
+ * @param buffer A pointer to a buffer where the CPU architecture will be stored.
+ * @param size The size of the buffer.
+ * @return An integer indicating success (1) or failure (0).
  */
-char *get_cpu_arch();
+int get_cpu_arch(char *buffer, size_t size);
 
 /**
  * @brief Gets the current system time.
