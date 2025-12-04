@@ -1,7 +1,8 @@
 #include <stdio.h>
+#include <assert.h>
 #include "parser.h"
 
-#define DEBUG 1
+#define DEBUG 0
 
 int main(void) {
     printf("Début test Lexer/Parser...\n");
@@ -37,6 +38,8 @@ int main(void) {
     if (DEBUG) print_tok_chain(lexed_line2);
     tok_chain *lexed_line3 = lexer("cmd0 | cmd1 | cmd2");
     if (DEBUG) print_tok_chain(lexed_line3);
+    tok_chain *lexed_line4 = lexer("myinfo");
+    if (DEBUG) print_tok_chain(lexed_line4);
 
     command_t *cmd0 = parser(lexed_line0);
     if (DEBUG) print_cmd(cmd0);
@@ -46,6 +49,15 @@ int main(void) {
     if (DEBUG) print_cmd(cmd2);
     command_t *cmd3 = parser(lexed_line3);
     if (DEBUG) print_cmd(cmd3);
+    command_t *cmd4 = parser(lexed_line4);
+    if (DEBUG) print_cmd(cmd4);
+
+    // Asserts
+    assert(cmd0->type == CMD_SIMPLE);
+    assert(cmd1->type == CMD_TOPIPE);
+    assert(cmd2->type == CMD_TOREDIR_IN);
+    assert(cmd3->type == CMD_ERROR);
+    assert(cmd4->type == CMD_SIMPLE);
 
     // Libération
     free_tok_chain(chaine0);
@@ -57,11 +69,13 @@ int main(void) {
     free_command(cmd1);
     free_command(cmd2);
     free_command(cmd3);
+    free_command(cmd4);
 
     free_tok_chain(lexed_line0);
     free_tok_chain(lexed_line1);
     free_tok_chain(lexed_line2);
     free_tok_chain(lexed_line3);
+    free_tok_chain(lexed_line4);
 
     // Fin
     printf("Fin test Lexer/Parser.\n");
