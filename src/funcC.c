@@ -27,3 +27,37 @@ int get_hostname(char *buffer, size_t size){
 int get_kernel_version(char *buffer, size_t size){
     return get_short_info("osrelease", buffer, size);
 }
+
+int get_cpu_arch(char *buffer, size_t size){
+    //Open the file
+    FILE* file = fopen("/proc/cpuinfo","r");
+    if(!file){
+        return 0;
+    }
+    //Find the line with flags
+    char line[1024];
+    int found = 0;
+    while(fgets(line,sizeof(line),file)){
+        if(strncmp(line,"flags",5) == 0){
+            //Find the correct flags for x86_64 or other architectures
+            if(strstr(line," lm ")){
+                strncpy(buffer, "x86_64", size - 1);
+                buffer[size - 1] = '\0';
+                found = 1;
+            }
+            else if(strstr(line," neon ") || strstr(line," V7 ") || strstr(line," Vfp ")){
+                strncpy(buffer, "ARM or other", size - 1);
+                buffer[size - 1] = '\0';
+                found = 1;
+            }
+            else if(strstr(line," sse ") || strstr(line," sse2 ")){
+                strncpy(buffer, "x86", size - 1);
+                buffer[size - 1] = '\0';
+                found = 1;
+            }
+            break;
+        }
+    }
+    fclose(file);
+    return found;
+}

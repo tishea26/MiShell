@@ -45,6 +45,24 @@ int test_get_kernel_version(){
     return 1;
 }
 
+int test_get_cpu_arch(){
+    char cpu_arch[256];
+    if(get_cpu_arch(cpu_arch, sizeof(cpu_arch)) != 1){
+        printf("get_cpu_arch returned an error\n");
+        return 0;
+    }
+    if(strlen(cpu_arch) == 0){
+        printf("cpu_arch is empty\n");
+        return 0;
+    }
+    // Vérifier que l'architecture détectée est valide
+    if(strcmp(cpu_arch, "x86_64") != 0 && strcmp(cpu_arch, "x86") != 0 && strcmp(cpu_arch, "ARM or other") != 0){
+        printf("Unkown arch detected: %s\n", cpu_arch);
+        return 0;
+    }
+    return 1;
+}
+
 int main(){
     if(test_get_hostname()){
         printf("test_get_hostname passed\n");
@@ -55,6 +73,11 @@ int main(){
         printf("test_get_kernel_version passed\n");
     } else {
         printf("test_get_kernel_version failed\n");
+    }
+    if(test_get_cpu_arch()){
+        printf("test_get_cpu_arch passed\n");
+    } else {
+        printf("test_get_cpu_arch failed\n");
     }
     return 0;
 }
