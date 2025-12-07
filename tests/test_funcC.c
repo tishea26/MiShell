@@ -64,15 +64,26 @@ int test_get_cpu_arch(){
 }
 
 int test_get_system_time(){
-    struct tm sys_time = get_system_time();
+    int hours, minutes, seconds;
+    get_system_time(&hours, &minutes, &seconds);
+    struct tm *local_time;
     time_t current_time = time(NULL);
-    struct tm *local_time = localtime(&current_time);
-    if(sys_time.tm_year != local_time->tm_year ||
-       sys_time.tm_mon != local_time->tm_mon ||
-       sys_time.tm_mday != local_time->tm_mday ||
-       sys_time.tm_hour != local_time->tm_hour ||
-       sys_time.tm_min != local_time->tm_min){
-        printf("Mismatch in system time\n");
+    local_time = localtime(&current_time);
+    
+    if(hours < 0 || hours > 23){
+        printf("Heures invalides: %d\n", hours);
+        return 0;
+    }
+    if(minutes < 0 || minutes > 59){
+        printf("Minutes invalides: %d\n", minutes);
+        return 0;
+    }
+    if(seconds < 0 || seconds > 59){
+        printf("Secondes invalides: %d\n", seconds);
+        return 0;
+    }   
+    if(hours != local_time->tm_hour || minutes != local_time->tm_min || seconds != local_time->tm_sec){
+        printf("Attendu: %02d:%02d:%02d, Obtenu: %02d:%02d:%02d\n", local_time->tm_hour, local_time->tm_min, local_time->tm_sec, hours, minutes, seconds);
         return 0;
     }
     return 1;

@@ -62,8 +62,11 @@ int get_cpu_arch(char *buffer, size_t size){
     return found;
 }
 
-struct tm get_system_time(){  
+void get_system_time(int *hours, int *minutes, int *seconds){  
     time_t current_time = time(NULL);
     struct tm *local_time = localtime(&current_time);
-    return *local_time;
+    *hours = local_time->tm_hour;
+    *minutes = local_time->tm_min;
+    *seconds = local_time->tm_sec;
 }
+
