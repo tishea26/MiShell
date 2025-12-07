@@ -203,5 +203,6 @@ int main(){
     } else {
         printf("test_get_load_average failed\n");
     }
+    myinfo();
     return 0;
 }

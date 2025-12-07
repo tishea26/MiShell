@@ -111,3 +111,33 @@ int get_load_average(double *load1, double *load5, double *load15){
     fclose(file);
     return 1;
 }
+
+void myinfo(){
+    char hostname[256];
+    char kernel_version[256];
+    char cpu_arch[256];
+    int days, hours, minutes;
+    double load1, load5, load15;
+    int sys_hours, sys_minutes, sys_seconds;
+
+    if(!get_hostname(hostname, sizeof(hostname))){
+        strncpy(hostname, "Unknown", sizeof(hostname));
+    }
+    if(!get_kernel_version(kernel_version, sizeof(kernel_version))){
+        strncpy(kernel_version, "Unknown", sizeof(kernel_version));
+    }
+    if(!get_cpu_arch(cpu_arch, sizeof(cpu_arch))){
+        strncpy(cpu_arch, "Unknown", sizeof(cpu_arch));
+    }
+    get_system_time(&sys_hours, &sys_minutes, &sys_seconds);
+    if(!get_uptime(&days, &hours, &minutes)){
+        days = hours = minutes = 0;
+    }
+    if(!get_load_average(&load1, &load5, &load15)){
+        load1 = load5 = load15 = 0.0;
+    }
+
+    printf("%s %s %s\n", hostname, kernel_version, cpu_arch);
+    printf("%02d:%02d:%02d up %d days, %02d:%02d\n", sys_hours, sys_minutes, sys_seconds, days, hours, minutes);
+    printf("Load : %.2f - %.2f - %.2f\n", load1, load5, load15);
+}
