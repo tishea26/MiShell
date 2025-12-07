@@ -36,7 +36,7 @@ int get_cpu_arch(char *buffer, size_t size);
  * @brief Gets the current system time.
  * @return A time_t value representing the current system time.
  */
-time_t get_system_time();
+struct tm get_system_time();
 
 /**
  * @brief Reads /proc/uptime to get the system uptime.

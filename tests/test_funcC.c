@@ -63,6 +63,21 @@ int test_get_cpu_arch(){
     return 1;
 }
 
+int test_get_system_time(){
+    struct tm sys_time = get_system_time();
+    time_t current_time = time(NULL);
+    struct tm *local_time = localtime(&current_time);
+    if(sys_time.tm_year != local_time->tm_year ||
+       sys_time.tm_mon != local_time->tm_mon ||
+       sys_time.tm_mday != local_time->tm_mday ||
+       sys_time.tm_hour != local_time->tm_hour ||
+       sys_time.tm_min != local_time->tm_min){
+        printf("Mismatch in system time\n");
+        return 0;
+    }
+    return 1;
+}
+
 int main(){
     if(test_get_hostname()){
         printf("test_get_hostname passed\n");
@@ -78,6 +93,11 @@ int main(){
         printf("test_get_cpu_arch passed\n");
     } else {
         printf("test_get_cpu_arch failed\n");
+    }
+    if(test_get_system_time()){
+        printf("test_get_system_time passed\n");
+    } else {
+        printf("test_get_system_time failed\n");
     }
     return 0;
 }

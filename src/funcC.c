@@ -61,3 +61,9 @@ int get_cpu_arch(char *buffer, size_t size){
     fclose(file);
     return found;
 }
+
+struct tm get_system_time(){  
+    time_t current_time = time(NULL);
+    struct tm *local_time = localtime(&current_time);
+    return *local_time;
+}
