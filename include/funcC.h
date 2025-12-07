@@ -71,8 +71,9 @@ void myinfo();
 /**
  * @brief Displays the environment variables along with the current process ID by reading /proc/[pid]/environ.
  * @param pid A string representing the current process ID.
+ * @return An integer indicating success (1) or failure (0).
  */
-void myenv(char *pid);
+int myenv(char *pid);
 
 /**
  * @brief Displays memory mapping information for the specified process ID by reading /proc/[pid]/maps.

@@ -204,5 +204,10 @@ int main(){
         printf("test_get_load_average failed\n");
     }
     myinfo();
+    if(myenv("self")){
+        printf("myenv executed successfully\n");
+    } else {
+        printf("myenv execution failed\n");
+    }
     return 0;
 }

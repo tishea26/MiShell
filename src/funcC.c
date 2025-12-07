@@ -68,7 +68,7 @@ int get_system_time(int *hours, int *minutes, int *seconds){
     *hours = local_time->tm_hour;
     *minutes = local_time->tm_min;
     *seconds = local_time->tm_sec;
-    if(hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59){
+    if(*hours < 0 || *hours > 23 || *minutes < 0 || *minutes > 59 || *seconds < 0 || *seconds > 59){
         return 0;
     }
     return 1;
@@ -144,4 +144,23 @@ void myinfo(){
     printf("%s %s %s\n", hostname, kernel_version, cpu_arch);
     printf("%02d:%02d:%02d up %d days, %02d:%02d\n", sys_hours, sys_minutes, sys_seconds, days, hours, minutes);
     printf("Load : %.2f - %.2f - %.2f\n", load1, load5, load15);
+}
+
+int myenv(char *pid){
+    char filepath[256];
+    snprintf(filepath, sizeof(filepath), "/proc/%s/environ", pid);
+    FILE *file = fopen(filepath, "r");
+    if(!file){
+        return 0;
+    }
+    char ch;
+    while((ch = fgetc(file)) != EOF){
+        if(ch == '\0'){
+            putchar('\n');
+        } else {
+            putchar(ch);
+        }
+    }   
+    fclose(file);
+    return 1;
 }
