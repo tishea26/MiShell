@@ -1,6 +1,6 @@
 #include "funcC.h"
 
-// Helper function to read a single line from a specified /proc/sys/kernel/ file
+//Helper function to read a single line from a specified /proc/sys/kernel/ file (whether osrelease or hostname)
 int get_short_info(char *filename, char *buffer, size_t size){
     char filepath[256];
     snprintf(filepath, sizeof(filepath), "/proc/sys/kernel/%s", filename);
@@ -70,3 +70,26 @@ void get_system_time(int *hours, int *minutes, int *seconds){
     *seconds = local_time->tm_sec;
 }
 
+int get_uptime(int *days, int *hours, int *minutes){
+    //Open the file
+    FILE *file = fopen("/proc/uptime","r");
+    if(!file){
+        return 0;
+    }
+
+    //Get uptime in seconds
+    float uptime_in_seconds;
+    if(fscanf(file,"%f", &uptime_in_seconds) != 1){
+        fclose(file);
+        return 0;
+    }
+    fclose(file);
+
+    //Convert it in time_t (integer) then in struct tm
+    time_t uptime_int = (time_t) uptime_in_seconds;
+    struct tm uptime = *gmtime(&uptime_int);
+    *days = uptime.tm_yday;
+    *hours = uptime.tm_hour;
+    *minutes = uptime.tm_min;
+    return 1;
+}

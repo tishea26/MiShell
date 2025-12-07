@@ -45,9 +45,9 @@ void get_system_time(int *hours, int *minutes, int *seconds);
  * @param days Pointer to an integer to store the number of days.
  * @param hours Pointer to an integer to store the number of hours.
  * @param minutes Pointer to an integer to store the number of minutes.
- * @param seconds Pointer to an integer to store the number of seconds.
+ * @return An integer indicating success (1) or failure (0).
  */
-void get_uptime(int *days, int *hours, int *minutes, int *seconds);
+int get_uptime(int *days, int *hours, int *minutes);
 
 /**
  * @brief Reads /proc/loadavg to get the system load averages.

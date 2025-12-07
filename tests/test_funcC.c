@@ -89,6 +89,59 @@ int test_get_system_time(){
     return 1;
 }
 
+// Function to get uptime in minutes from the system command
+int get_uptime_from_cmd(int *days, int *hours, int *minutes){ 
+    FILE *fp = popen("uptime", "r");
+    if (!fp) return 0;
+    char buffer[256];
+    if (fgets(buffer, sizeof(buffer), fp)) {
+        char *up_ptr = strstr(buffer, " up ");
+        if (up_ptr) {
+            up_ptr += 4; // Move past " up "
+            int d = 0, h = 0, m = 0;
+            if (sscanf(up_ptr, "%d days, %d:%d", &d, &h, &m) == 3) {
+                *days = d;
+                *hours = h;
+                *minutes = m;
+                pclose(fp);
+                return 1;
+            } else if (sscanf(up_ptr, "%d days", &d) == 1) {
+                *days = d;
+                *hours = 0;
+                *minutes = 0;
+                pclose(fp);
+                return 1;
+            } else if (sscanf(up_ptr, "%d:%d", &h, &m) == 2) {
+                *days = 0;
+                *hours = h;
+                *minutes = m;
+                pclose(fp);
+                return 1;
+            }
+        }
+    }
+    pclose(fp);
+    return 0;
+}
+
+int test_get_uptime(){
+    int days, hours, minutes;
+    int days_cmd, hours_cmd, minutes_cmd;
+    int success = get_uptime_from_cmd(&days_cmd, &hours_cmd, &minutes_cmd);
+    if(success == 0){
+        printf("Erreur lors de l'obtention de l'uptime via la commande système\n");
+        return 0;
+    }
+    if(get_uptime(&days, &hours, &minutes) != 1){
+        return 0;
+    }
+    if(days < 0 || hours < 0 || hours > 23 || minutes < 0 || minutes > 59){
+        printf("Uptime values invalides: %d days, %d hours, %d minutes\n", days, hours, minutes);
+        return 0;
+    }
+    return 1;
+}
+
 int main(){
     if(test_get_hostname()){
         printf("test_get_hostname passed\n");
@@ -109,6 +162,11 @@ int main(){
         printf("test_get_system_time passed\n");
     } else {
         printf("test_get_system_time failed\n");
+    }
+    if(test_get_uptime()){
+        printf("test_get_uptime passed\n");
+    } else {
+        printf("test_get_uptime failed\n");
     }
     return 0;
 }
