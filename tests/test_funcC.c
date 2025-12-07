@@ -142,6 +142,36 @@ int test_get_uptime(){
     return 1;
 }
 
+// Function to get load averages from the system command
+int get_load_average_from_cmd(double *load1, double *load5, double *load15){
+    FILE *fp = popen("cat /proc/loadavg", "r");
+    if (!fp) return 0;
+    if (fscanf(fp, "%lf %lf %lf", load1, load5, load15) != 3) {
+        pclose(fp);
+        return 0;
+    }
+    pclose(fp);
+    return 1;
+}
+
+int test_get_load_average(){
+    double load1, load5, load15;
+    double load1_cmd, load5_cmd, load15_cmd;
+    int success = get_load_average_from_cmd(&load1_cmd, &load5_cmd, &load15_cmd);
+    if(success == 0){
+        printf("Erreur lors de l'obtention des load averages via la commande système\n");
+        return 0;
+    }
+    if(get_load_average(&load1, &load5, &load15) != 1){
+        return 0;
+    }
+    if(load1 < 0 || load5 < 0 || load15 < 0){
+        printf("Load averages invalides: %.2f, %.2f, %.2f\n", load1, load5, load15);
+        return 0;
+    }
+    return 1;
+}
+
 int main(){
     if(test_get_hostname()){
         printf("test_get_hostname passed\n");
@@ -167,6 +197,11 @@ int main(){
         printf("test_get_uptime passed\n");
     } else {
         printf("test_get_uptime failed\n");
+    }
+    if(test_get_load_average()){
+        printf("test_get_load_average passed\n");
+    } else {
+        printf("test_get_load_average failed\n");
     }
     return 0;
 }

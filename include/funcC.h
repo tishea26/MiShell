@@ -54,8 +54,9 @@ int get_uptime(int *days, int *hours, int *minutes);
  * @param load1 Pointer to a double to store the 1-minute load average.
  * @param load5 Pointer to a double to store the 5-minute load average.
  * @param load15 Pointer to a double to store the 15-minute load average.
+ * @return An integer indicating success (1) or failure (0).
  */
-void get_load_average(double *load1, double *load5, double *load15);
+int get_load_average(double *load1, double *load5, double *load15);
 
 /**
  * @brief Displays system information including hostname, kernel version, CPU architecture, uptime, and load averages.

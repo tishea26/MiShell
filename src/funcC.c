@@ -78,8 +78,8 @@ int get_uptime(int *days, int *hours, int *minutes){
     }
 
     //Get uptime in seconds
-    float uptime_in_seconds;
-    if(fscanf(file,"%f", &uptime_in_seconds) != 1){
+    double uptime_in_seconds;
+    if(fscanf(file,"%lf", &uptime_in_seconds) != 1){
         fclose(file);
         return 0;
     }
@@ -91,5 +91,23 @@ int get_uptime(int *days, int *hours, int *minutes){
     *days = uptime.tm_yday;
     *hours = uptime.tm_hour;
     *minutes = uptime.tm_min;
+    return 1;
+}
+
+int get_load_average(double *load1, double *load5, double *load15){
+    //Open the file
+    FILE *file = fopen("/proc/loadavg","r");
+    if(!file){
+        fclose(file);
+        return 0;
+    }
+
+    //Get the values 
+    if(!fscanf(file,"%lf %lf %lf",load1,load5,load15)){
+        fclose(file);
+        return 0;
+    }
+
+    fclose(file);
     return 1;
 }
