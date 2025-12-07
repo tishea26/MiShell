@@ -37,8 +37,9 @@ int get_cpu_arch(char *buffer, size_t size);
  * @param hours Pointer to an integer to store the current hour.
  * @param minutes Pointer to an integer to store the current minute.
  * @param seconds Pointer to an integer to store the current second.
+ * @return An integer indicating success (1) or failure (0).
  */
-void get_system_time(int *hours, int *minutes, int *seconds);
+int get_system_time(int *hours, int *minutes, int *seconds);
 
 /**
  * @brief Reads /proc/uptime to get the system uptime.
