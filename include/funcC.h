@@ -88,7 +88,8 @@ int mymaps(char *pid);
  * @param start A string representing the start address.
  * @param end A string representing the end address.
  * @param output A FILE pointer to the output file where the memory dump will be written.
+ * @return An integer indicating success (1) or failure (0).
  */
-void mydump(int pid, char *start, char *end, FILE *output);
+int mydump(char* pid, char *start, char *end, FILE *output);
 
 #endif  
