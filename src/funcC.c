@@ -147,6 +147,7 @@ void myinfo(){
 }
 
 int myenv(char *pid){
+    //Open the file
     char filepath[256];
     snprintf(filepath, sizeof(filepath), "/proc/%s/environ", pid);
     FILE *file = fopen(filepath, "r");
@@ -161,6 +162,73 @@ int myenv(char *pid){
             putchar(ch);
         }
     }   
+    fclose(file);
+    return 1;
+}
+
+int mymaps(char *pid){
+    //Open the file.
+    char filepath[256];
+    snprintf(filepath, sizeof(filepath), "/proc/%s/maps", pid);
+    FILE *file = fopen(filepath,"r");
+    if(!file){
+        return 0;
+    }
+
+    // Variable to read each line and parse it
+    char line[512];
+    unsigned long int start, end;
+    char perms[5], dev[6], path[256] = "";
+    unsigned long int offset;
+    unsigned long int inode;
+    int alignment_col = 80; // Column where paths should start
+    
+    while(fgets(line,sizeof(line),file)){
+
+        // Reset buffers for each line
+        memset(path, 0, sizeof(path));
+        memset(dev, 0, sizeof(dev));
+        memset(perms, 0, sizeof(perms));
+        start = 0;
+        end = 0;
+        offset = 0;
+        inode = 0;
+        
+        // Parse the line - sscanf with proper field widths
+        int parsed = sscanf(line, "%lx-%lx %4s %lx %5s %lu %255[^\n]", &start, &end, perms, &offset, dev, &inode, path);
+        
+        // Trim leading spaces from path
+        char *trimmed_path = path;
+        while (*trimmed_path == ' ') {
+            trimmed_path++;
+        }
+        
+        // Check if the region is suspicious and modify the path accordingly
+        if((strlen(trimmed_path) == 0 && inode == 0) || strstr(perms,"rwx")){
+            strcpy(trimmed_path, "[ * ] suspicious");
+        }
+        
+        // Build the output line without the path
+        char output_line[512] = "";
+        snprintf(output_line, sizeof(output_line), "%lx-%lx %s %lu %s %lu", start, end, perms, offset, dev, inode);
+        
+        // Print the output line
+        printf("%s", output_line);
+        
+        // Calculate padding to align paths
+        int current_len = strlen(output_line);
+        if(current_len < alignment_col){
+            for(int i = 0; i < alignment_col - current_len; i++){
+                putchar(' ');
+            }
+        } else {
+            putchar(' ');
+        }
+        
+        // Print the path
+        printf("%s\n", trimmed_path);
+    }
+
     fclose(file);
     return 1;
 }

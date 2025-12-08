@@ -209,5 +209,10 @@ int main(){
     } else {
         printf("myenv execution failed\n");
     }
+    if(mymaps("self")){
+        printf("mymaps executed successfully\n");
+    } else {
+        printf("mymaps execution failed\n");
+    }
     return 0;
 }

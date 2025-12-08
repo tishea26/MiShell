@@ -78,8 +78,9 @@ int myenv(char *pid);
 /**
  * @brief Displays memory mapping information for the specified process ID by reading /proc/[pid]/maps.
  * @param pid A string representing the process ID.
+ * @return An integer indicating success (1) or failure (0).
  */
-void mymaps(char *pid);
+int mymaps(char *pid);
 
 /**
  * @brief Dumps the memory content of a specified process between given start and end addresses to the provided output file.
