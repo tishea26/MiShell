@@ -11,25 +11,18 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
     command_t *cmd = malloc(sizeof(command_t));
 
     cmd->type = type;
+    cmd->argc = argc;
 
-    if (argc > 0) { // S'il n'y a pas d'argument alors pas de malloc.
-        argc++; // Le doublon fait augmenter le compte
-        cmd->argc = argc;
-
+    if (argc > 0) { 
         cmd->argv = malloc(sizeof(char*) * (argc+1));
-
-        // On double le premier argument
-        cmd->argv[0] = malloc(sizeof(char) * (strlen(chain->value)+1));
-        strcpy(cmd->argv[0], chain->value);
-    } else {
-        cmd->argc = 0;
+    } else { // S'il n'y a pas d'argument alors pas de malloc.
         cmd->argv = NULL;
     }
     
     // On fait la copie des éléments de la chaîne de tokens
-    for (int i = 0; i < argc-1; i++) {
-        cmd->argv[i+1] = malloc(sizeof(char) * (strlen(chain->value)+1));
-        strcpy(cmd->argv[i+1], chain->value);
+    for (int i = 0; i < argc; i++) {
+        cmd->argv[i] = malloc(sizeof(char) * (strlen(chain->value)+1));
+        strcpy(cmd->argv[i], chain->value);
 
         chain = chain->next;
     }
@@ -62,7 +55,7 @@ void free_command(command_t *cmd) {
     if (cmd != NULL) {
         // On free les arguments de la chaîne d'arguments argv
         if (cmd->argc > 0) {
-            for (int i = 0; i < cmd->argc+1; i++) {
+            for (int i = 0; i < cmd->argc; i++) {
                 free(cmd->argv[i]);
             }
         }
@@ -139,7 +132,7 @@ command_t *parser(tok_chain *chain) {
         // Limites
         if (pipe_count > MAX_PIPE || redirect_count > MAX_REDIRECT) { // Je pourrais améliorer ces conditions pour avoir des erreurs plus détaillées.
             free_command(cmd);  // Il faut free si on a déjà commencé à la générer.
-            return create_cmd(CMD_ERROR, -1, NULL);
+            return create_cmd(CMD_ERROR, 0, NULL);
         }
 
         // Erreur de syntaxes
