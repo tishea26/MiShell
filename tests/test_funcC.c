@@ -214,5 +214,11 @@ int main(){
     } else {
         printf("mymaps execution failed\n");
     }
+    if(mydump("self", "0x400000", "0x401000", stdout)){
+        printf("mydump executed successfully\n");
+    } else {
+        printf("mydump execution failed\n");
+    }
+
     return 0;
 }
