@@ -5,18 +5,66 @@
 #include <unistd.h>
 
 #include "parser.h"
-#include "fauxexecutor.h" 
+#include "funcB.h" 
+#include "funcC.h"
 
 #define PROMPT "Mishell> "
 #define MAX_LINE_LEN 4096                              //utile si on utilise fgets
 
 
-//eviter que Ctrl+C tue le shell lui-meme.
+//Evite que Ctrl+C tue le shell lui-meme.
 
 static void handle_sigint(int sig)
 {
     (void)sig; // eviter warning
     write(STDOUT_FILENO, "\n" PROMPT, sizeof("\n" PROMPT) - 1);
+}
+
+//Renvoie 1 si les built-ins gérés; 0 sinon 
+static int handle_builtin(command_t *cmd) {
+    if (!cmd || !cmd->argv || !cmd->argv[0]) return 0;
+
+    const char *name = cmd->argv[0];
+
+    if (strcmp(name, "myinfo") == 0) {
+        if (cmd->argc != 1) {
+            fprintf(stderr, "Usage: myinfo\n");
+        } else {
+            myinfo();
+        }
+        return 1;
+    }
+
+    if (strcmp(name, "myenv") == 0) {
+        if (cmd->argc != 2) {
+            fprintf(stderr, "Usage: myenv <pid>\n");
+        } else {
+            if (!myenv(cmd->argv[1])) fprintf(stderr, "myenv failed\n");
+        }
+        return 1;
+    }
+
+    if (strcmp(name, "mymaps") == 0) {
+        if (cmd->argc != 2) {
+            fprintf(stderr, "Usage: mymaps <pid>\n");
+        } else {
+            if (!mymaps(cmd->argv[1])) fprintf(stderr, "mymaps failed\n");
+        }
+        return 1;
+    }
+    /*
+    if (strcmp(name, "mydump") == 0) {
+        if (cmd->argc != 4) {
+            fprintf(stderr, "Usage: mydump <pid> <start> <end>\n");
+        } else {
+            if (!mydump(cmd->argv[1], cmd->argv[2], cmd->argv[3], stdout))
+                fprintf(stderr, "mydump failed\n");
+        }
+        return 1;
+    }*/
+
+    // not a built-in
+    return 0;
 }
 
 
@@ -28,7 +76,7 @@ int main(void){
     ssize_t line_len;         // longueur lue
 
 
-    command_t *cmd = NULL;               //structure de commande retournée par le parseur  ######################################
+    command_t *cmd = NULL;               //structure de commande retournée par le parseur  
     int should_exit = 0;
 
     /* Installer le handler SIGINT (Ctrl+C) */
@@ -74,8 +122,8 @@ int main(void){
 
         /* 5) Parser la ligne */
         tok_chain *chain = lexer(p);
-        cmd = parser(chain);                      //attention a parser
-        print_cmd(cmd);
+        cmd = parser(chain);                      
+        //print_cmd(cmd);
         if (cmd == NULL) {                          
             fprintf(stderr, "Erreur: commande invalide\n");
             continue;
@@ -83,16 +131,24 @@ int main(void){
         
         free_tok_chain(chain);
 
-        /* 6) Vérifier si c'est une commande de sortie (ex: "fin") */
-        if (cmd->type == CMD_EXIT) {                                      //==> type de commande exit #######################
+        /* 6) Vérification de la commande de sortie (ex: "fin") */
+        if (cmd->type == CMD_EXIT) {                                      
             should_exit = 1;
             free_command(cmd);
             cmd = NULL;
             continue;
         }               
 
-       /* 7) Exécuter la commande / pipeline */
-        int status = execute_command(cmd);                     // ==> execute commande dans un executor
+        /*6) Exécution des commandes internes */
+        if (handle_builtin(cmd)) {
+            free_command(cmd);
+            cmd = NULL;
+            continue;               // built-in handled; on ignore l'éxécuteur des commandes externes
+        }
+
+
+        /* 7) Exécution des commandes externes (funcB) */
+        int status = run_command_list(cmd);                     
         (void)status; 
 
 
