@@ -67,13 +67,9 @@ void free_command(command_t *cmd) {
 
 void print_cmd(command_t *cmd) {
     if (cmd != NULL) {
-        if (cmd->next != NULL) { // Pas la fin
-            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
-        } else {
-            printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc);
-        }
+        printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc); // Info générales
 
-        for (int i = 0; i < cmd->argc; i++) {
+        for (int i = 0; i < cmd->argc; i++) { // Eléments d'argv
             printf("argv[%d] = %s\n", i, cmd->argv[i]);
         }
         print_cmd(cmd->next);
