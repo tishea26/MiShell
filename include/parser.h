@@ -19,34 +19,39 @@ typedef struct _command_t {
 } command_t;
 
 /**
- * @brief Elle crée une nouvelle commande
+ * @brief Crée une nouvelle commande
  * @param type Correspond au type général de la commande
  * @param argc Nombre de paramètres de la cmd
- * @param chain La chaîne de tokens liée à la commande 
- * @return Elle renvoie une nouvelle commande
+ * @param chain Chaîne de tokens liée à la commande 
+ * @return Renvoie une nouvelle commande
  */
-command_t *generate_cmd(command_t cmd, command_type_t type, int argc, tok_chain *chain);
+command_t *create_cmd(command_type_t type, int argc, tok_chain *chain);
 
 /** 
- * à rédiger ...
+ * @brief Ajoute un élément à la chaîne de commande
+ * @param cmd Chaîne à laquelle il faut ajouter
+ * @param type Type de la nouvelle cmd
+ * @param argc Nombre d'argument de la nouvelle cmd
+ * @param chain Chaîne de token qui sera transformée en la nouvelle cmd 
  */
 command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *chain);
 
 /**
  * @brief Libère la mémoire allouée pour le struct command_t passé en argument
- * @param cmd La commande à libérer
+ * @param cmd Commande à libérer
  */
 void free_command(command_t *cmd);
 
 /**
- * à rédiger
+ * @brief Simple fonction d'affichage de cmd
+ * @param cmd Commande à afficher
  */
 void print_cmd(command_t *cmd);
 
 /**
- * @brief Cette fonction parse une chaîne de caractères passée à MiShell
- * @param line La chaîne de caractères à parser
- * @return Elle renvoie les caractéristiques de la commande parsée
+ * @brief Parse une chaîne de caractères passée à MiShell
+ * @param line Chaîne de caractères à parser
+ * @return Renvoie les caractéristiques de la commande parsée
  */
 command_t *parser(tok_chain *chain);
 

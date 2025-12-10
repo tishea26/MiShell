@@ -3,9 +3,6 @@
 #include <string.h>
 #include "parser.h"
 
-// Il ne faut pas oublier le fait que je doive intégrer les pipes et redirections
-// Commençons d'abord par une commande simple.
-
 // C'est lors de l'ajout d'une commande qu'on va faire la transformation en argv.
 command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
     command_t *cmd = malloc(sizeof(command_t));
