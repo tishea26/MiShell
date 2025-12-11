@@ -196,6 +196,9 @@ int mymaps(char *pid){
         
         // Parse the line - sscanf with proper field widths
         int parsed = sscanf(line, "%lx-%lx %4s %lx %5s %lu %255[^\n]", &start, &end, perms, &offset, dev, &inode, path);
+        if(parsed < 6){
+            continue; // Skip malformed lines
+        }
         
         // Trim leading spaces from path
         char *trimmed_path = path;
@@ -230,5 +233,39 @@ int mymaps(char *pid){
     }
 
     fclose(file);
+    return 1;
+}
+
+int mydump(char *pid, char *start, char *end, FILE *output){
+    char filepath[256];
+    snprintf(filepath,sizeof(filepath),"/proc/%s/mem", pid);
+    int fd = open(filepath,O_RDONLY);
+    if(fd == -1){
+        perror("open");
+        return 0;
+    }
+
+    //COnvert start and end into hexadecimal addresses
+    off_t starthex, endhex;
+    starthex = (off_t)strtoul(start,NULL,16);
+    endhex = (off_t)strtoul(end,NULL,16);
+
+    //Define the region's size and the buffer
+    off_t size = endhex - starthex;
+    if(size<=0){
+        perror("negative or null size");
+        return 0;
+    }
+
+    char *buffer = malloc(size*sizeof(char));
+    if(!buffer){
+        perror("buffer is null");
+        return 0;
+    }
+    lseek(fd,starthex,SEEK_SET);
+    size_t n = read(fd, buffer, size);
+
+    //Write all in output
+    fwrite(buffer,1 ,n,output);
     return 1;
 }
