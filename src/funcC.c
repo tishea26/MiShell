@@ -196,6 +196,9 @@ int mymaps(char *pid){
         
         // Parse the line - sscanf with proper field widths
         int parsed = sscanf(line, "%lx-%lx %4s %lx %5s %lu %255[^\n]", &start, &end, perms, &offset, dev, &inode, path);
+        if(parsed < 6){
+            continue; // Skip malformed lines
+        }
         
         // Trim leading spaces from path
         char *trimmed_path = path;
