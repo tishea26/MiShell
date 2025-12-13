@@ -15,6 +15,7 @@ typedef struct _command_t {
     command_type_t type;
     int argc;
     char **argv;
+    struct _command_t *prev;
     struct _command_t *next;  
 } command_t;
 
@@ -35,6 +36,12 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain);
  * @param chain Chaîne de token qui sera transformée en la nouvelle cmd 
  */
 command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *chain);
+
+/**
+ * @brief Fonction auxiliaire et récursive de free_command. A ne pas utiliser.
+ * @param cmd Commande à libérer
+ */
+void free_command_aux(command_t *cmd);
 
 /**
  * @brief Libère la mémoire allouée pour le struct command_t passé en argument
