@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <stdlib.h>
+#include <dirent.h>
 
 //These functions implement the C part functionalities
 
@@ -95,5 +96,12 @@ int mymaps(char *pid);
  * @return An integer indicating success (1) or failure (0).
  */
 int mydump(char* pid, char *start, char *end, FILE *output);
+
+/**
+ * @brief Displays the list of open files for the specified process ID by reading /proc/[pid]/fd.
+ * @param pid A string representing the process ID.
+ * @return An integer indicating success (1) or failure (0).
+ */
+int mylof(char *pid);
 
 #endif  
