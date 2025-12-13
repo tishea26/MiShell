@@ -23,7 +23,8 @@ static int is_builtin_name(const char *name) {
            (strcmp(name, "myinfo") == 0 ||
             strcmp(name, "myenv") == 0 ||
             strcmp(name, "mymaps") == 0 ||
-            strcmp(name, "mydump") == 0);
+            strcmp(name, "mydump") == 0||
+            strcmp(name, "mylof") == 0);
 }
 
 static int is_builtin_argv(char **argv) {
@@ -81,6 +82,14 @@ static int run_builtin_argv(char **argv) {
         int ok = mydump(argv[1], argv[2], argv[3], out);
         if (need_close) fclose(out);
         return ok ? 0 : 1;
+    }
+
+    if (strcmp(name, "mylof") == 0){
+        if (argc != 2) {
+            fprintf(stderr, "Usage: mylof <pid>\n");
+            return 1;
+        }
+        return mylof(argv[1]) ? 0 : 1;
     }
 
     return 1;
