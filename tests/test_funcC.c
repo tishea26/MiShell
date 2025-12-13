@@ -219,6 +219,11 @@ int main(){
     } else {
         printf("mydump execution failed\n");
     }
+    if(mylof("self")){
+        printf("mylof executed successfully\n");
+    } else {
+        printf("mylof execution failed");
+    }
 
     return 0;
 }

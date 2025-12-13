@@ -269,3 +269,28 @@ int mydump(char *pid, char *start, char *end, FILE *output){
     fwrite(buffer,1 ,n,output);
     return 1;
 }
+
+int mylof(char *pid){
+    char filepath[256];
+    snprintf(filepath,sizeof(filepath),"/proc/%s/fd",pid);
+    DIR *dir = opendir(filepath);
+    if(!dir){
+        perror("opendir");
+        return 0;
+    }
+    struct dirent *entry;
+    char path[256], target[256];
+    while((entry = readdir(dir)) != NULL){
+        snprintf(path,sizeof(path),"/proc/%s/fd/%s",pid,entry->d_name);
+        ssize_t len = readlink(path,target,sizeof(target)-1);
+        if(len > 0){
+            target[len] = '\0';
+            if(target[0] != '/'){
+                continue;
+            }
+            printf("%s\n", target);
+        }
+    }
+    closedir(dir);
+    return 1;   
+}
