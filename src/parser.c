@@ -28,6 +28,7 @@ command_t *create_cmd(command_type_t type, int argc, tok_chain *chain) {
     if (cmd->argv != NULL) cmd->argv[argc] = NULL;
 
     cmd->next = NULL;
+    cmd->prev = NULL;
 
     return cmd;
 }
@@ -43,32 +44,47 @@ command_t *append_cmd(command_t *cmd, command_type_t type, int argc, tok_chain *
         }
 
         command_t *new_cmd = create_cmd(type, argc, chain);
+        new_cmd->prev = cmd_save;
         cmd_save->next = new_cmd;
         return cmd;
     }
 }
 
-void free_command(command_t *cmd) {
-    if (cmd != NULL) {
-        // On free les arguments de la chaîne d'arguments argv
-        if (cmd->argc > 0) {
-            for (int i = 0; i < cmd->argc; i++) {
-                free(cmd->argv[i]);
-            }
+void free_command_aux(command_t *cmd) {
+    if (cmd == NULL) return; // Si NULL, on s'arrête.
+
+    // On free les arguments de la chaîne d'arguments argv
+    if (cmd->argc > 0) {
+        for (int i = 0; i < cmd->argc; i++) {
+            free(cmd->argv[i]);
         }
-        if (cmd->argv != NULL) free(cmd->argv); // On free le tableau
-        free_command(cmd->next);
-        free(cmd);
     }
+    if (cmd->argv != NULL) free(cmd->argv); // On free le tableau
+    free_command_aux(cmd->next); // On free la node suivante
+    free(cmd);
+}
+
+void free_command(command_t *cmd) {
+    if (cmd == NULL) return; // Si NULL, on s'arrête de suite.
+
+    // On recherche la tête
+    command_t *head_cmd = cmd;
+    while (head_cmd->prev != NULL) {
+        head_cmd = head_cmd->prev;
+    }
+
+    // On peut maintenant parcourir du début à la fin
+    free_command_aux(head_cmd);
 }
 
 void print_cmd(command_t *cmd) {
     if (cmd != NULL) {
-        printf("cmd: type=%d, argc=%d\n", cmd->type, cmd->argc); // Info générales
+        printf("\ncmd: type=%d, argc=%d\n", cmd->type, cmd->argc); // Info générales
 
         for (int i = 0; i < cmd->argc; i++) { // Eléments d'argv
             printf("argv[%d] = %s\n", i, cmd->argv[i]);
         }
+        if (cmd->prev) printf("cmd prec: type=%d, argc=%d\n", cmd->prev->type, cmd->prev->argc);
         print_cmd(cmd->next);
     }
 }
