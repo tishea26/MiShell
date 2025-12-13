@@ -263,7 +263,7 @@ int mydump(char *pid, char *start, char *end, FILE *output){
         return 0;
     }
     lseek(fd,starthex,SEEK_SET);
-    size_t n = read(fd, buffer, size);
+    ssize_t n = read(fd, buffer, size);
 
     //Write all in output
     fwrite(buffer,1 ,n,output);
@@ -279,7 +279,7 @@ int mylof(char *pid){
         return 0;
     }
     struct dirent *entry;
-    char path[256], target[256];
+    char path[512], target[256];
     while((entry = readdir(dir)) != NULL){
         snprintf(path,sizeof(path),"/proc/%s/fd/%s",pid,entry->d_name);
         ssize_t len = readlink(path,target,sizeof(target)-1);
