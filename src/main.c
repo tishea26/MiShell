@@ -3,10 +3,14 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <fcntl.h>
+#include <errno.h>
 
 #include "parser.h"
-#include "funcB.h" 
 #include "funcC.h"
+#include "executor.h"
 
 #define PROMPT "Mishell> "
 #define MAX_LINE_LEN 4096                              //utile si on utilise fgets
@@ -20,55 +24,7 @@ static void handle_sigint(int sig)
     write(STDOUT_FILENO, "\n" PROMPT, sizeof("\n" PROMPT) - 1);
 }
 
-//Renvoie 1 si les built-ins gérés; 0 sinon 
-static int handle_builtin(command_t *cmd) {
-    if (!cmd || !cmd->argv || !cmd->argv[0]) return 0;
-
-    const char *name = cmd->argv[0];
-
-    if (strcmp(name, "myinfo") == 0) {
-        if (cmd->argc != 1) {
-            fprintf(stderr, "Usage: myinfo\n");
-        } else {
-            myinfo();
-        }
-        return 1;
-    }
-
-    if (strcmp(name, "myenv") == 0) {
-        if (cmd->argc != 2) {
-            fprintf(stderr, "Usage: myenv <pid>\n");
-        } else {
-            if (!myenv(cmd->argv[1])) fprintf(stderr, "myenv failed\n");
-        }
-        return 1;
-    }
-
-    if (strcmp(name, "mymaps") == 0) {
-        if (cmd->argc != 2) {
-            fprintf(stderr, "Usage: mymaps <pid>\n");
-        } else {
-            if (!mymaps(cmd->argv[1])) fprintf(stderr, "mymaps failed\n");
-        }
-        return 1;
-    }
-    /*
-    if (strcmp(name, "mydump") == 0) {
-        if (cmd->argc != 4) {
-            fprintf(stderr, "Usage: mydump <pid> <start> <end>\n");
-        } else {
-            if (!mydump(cmd->argv[1], cmd->argv[2], cmd->argv[3], stdout))
-                fprintf(stderr, "mydump failed\n");
-        }
-        return 1;
-    }*/
-
-    // not a built-in
-    return 0;
-}
-
-
-/*-----------------Boucle principale--------------------*/
+/*---------------------------------------Boucle principale------------------------------------------*/
 
 int main(void){
     char *line = NULL;        // buffer pour getline()
@@ -139,17 +95,11 @@ int main(void){
             continue;
         }               
 
-        /*6) Exécution des commandes internes */
-        if (handle_builtin(cmd)) {
-            free_command(cmd);
-            cmd = NULL;
-            continue;               // built-in handled; on ignore l'éxécuteur des commandes externes
-        }
-
-
-        /* 7) Exécution des commandes externes (funcB) */
-        int status = run_command_list(cmd);                     
-        (void)status; 
+        /*6) Exécution des commandes internes ou externes */
+        exec_plan_t plan = build_exec_plan(cmd);
+        int status = execute_with_builtins(&plan);
+        (void)status;
+        destroy_exec_plan(&plan);
 
 
 
