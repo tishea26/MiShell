@@ -184,3 +184,74 @@ int run_command_list(command_t *cmd) {
             return -1;
     }
 }
+
+int execute_funB(command_t *cmd) {
+    if (!cmd || !cmd->argv || !cmd->argv[0]) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    /* mypstree */
+    if (strcmp(cmd->argv[0], "mypstree") == 0) {
+        static char *argv[] = { "pstree", "-p", NULL };
+        cmd->argv = argv;
+        return run_command_list(cmd);
+    }
+
+    /* mynetstat */
+    if (strcmp(cmd->argv[0], "mynetstat") == 0) {
+        static char *argv[] = { "netstat", "-tunap", NULL };
+        cmd->argv = argv;
+        return run_command_list(cmd);
+    }
+
+    /* myarp */
+    if (strcmp(cmd->argv[0], "myarp") == 0) {
+        static char *argv[] = { "arp", "-n", NULL };
+        cmd->argv = argv;
+        return run_command_list(cmd);
+    }
+
+    /* myexe */
+    if (strcmp(cmd->argv[0], "myexe") == 0) {
+        static char *argv[] = {"sh","-c",
+            "find /usr/bin -type f -executable -print0 | xargs -0 file -b | grep ELF",
+            NULL};
+        cmd->argv = argv;
+        return run_command_list(cmd);
+    }
+
+    /* myps = ps | awk */
+    if (strcmp(cmd->argv[0], "myps") == 0) {
+        command_t *awk_cmd = malloc(sizeof(command_t));
+        command_t *ps_cmd  = malloc(sizeof(command_t));
+        if (!awk_cmd || !ps_cmd) {
+            perror("malloc");
+            free(awk_cmd);
+            free(ps_cmd);
+            return -1;
+        }
+
+        static char *ps_argv[] = {"ps","-eo",
+            "pid,ppid,uid,vsz,rss,cmd",
+            "--no-headers",
+            NULL};
+
+        static char *awk_argv[] = {"awk",
+            "{ v += $4; r += $5; print $0 } END { printf(\"SUM VSZ=%d RSS=%d\\n\", v, r) }",
+            NULL};
+
+        ps_cmd->type = CMD_TOPIPE;
+        ps_cmd->argv = ps_argv;
+        ps_cmd->next = awk_cmd;
+
+        awk_cmd->type = cmd -> type;
+        awk_cmd->argv = awk_argv;
+        awk_cmd->next = cmd -> next;
+
+        return run_command_list(ps_cmd);
+    }
+
+    /* not a B function */
+    return -1;
+}
