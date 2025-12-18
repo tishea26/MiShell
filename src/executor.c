@@ -9,6 +9,7 @@
 #include "parser.h"
 #include "executor.h"
 #include "funcC.h"
+#include "funcB.h"
 
 // helpers for builtin detection/dispatch
 static int argv_len(char **argv) {
@@ -24,7 +25,12 @@ static int is_builtin_name(const char *name) {
             strcmp(name, "myenv") == 0 ||
             strcmp(name, "mymaps") == 0 ||
             strcmp(name, "mydump") == 0||
-            strcmp(name, "mylof") == 0);
+            strcmp(name, "mylof") == 0 ||
+            strcmp(name, "mypstree") == 0 ||
+            strcmp(name, "mynetstat") == 0 ||
+            strcmp(name, "myarp") == 0 ||
+            strcmp(name, "myexe") == 0 ||
+            strcmp(name, "myps") == 0);
 }
 
 static int is_builtin_argv(char **argv) {
@@ -37,6 +43,18 @@ static int run_builtin_argv(char **argv) {
     if (argc == 0) return 1;
 
     const char *name = argv[0];
+
+    if (strcmp(name, "mypstree") == 0 ||
+        strcmp(name, "mynetstat") == 0 ||
+        strcmp(name, "myarp") == 0 ||
+        strcmp(name, "myexe") == 0 ||
+        strcmp(name, "myps") == 0) {
+        if (argc != 1) {
+            fprintf(stderr, "Usage: funcB\n");
+            return 1;
+        }
+        return execute_funB(argv);
+        }
 
     if (strcmp(name, "myinfo") == 0) {
         if (argc != 1) {
@@ -183,7 +201,6 @@ int exec_simple(char **argv, char *infile, char *outfile) {
             dup2(fd, STDOUT_FILENO);
             close(fd);
         }
-
         execvp(argv[0], argv);
         perror("execvp");
         exit(1);
