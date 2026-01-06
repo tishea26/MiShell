@@ -7,7 +7,7 @@ build:
   stage: build
   image: gcc:latest
   script:
-    - make all
+    - make build
   artifacts:
     paths:
       - mishell
