@@ -1,5 +1,5 @@
 # ignore everything in build folder
-build/
+obj/
 
 # Object files
 *.o

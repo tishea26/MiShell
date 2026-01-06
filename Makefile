@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -Iinclude -g -fsanitize=address
 SRC_DIR = src
-OBJ_DIR = build
+OBJ_DIR = obj
 TEST_DIR = tests
 SOURCES = $(wildcard $(SRC_DIR)/*.c)
 SRC_LIB = $(filter-out $(SRC_DIR)/main.c, $(SOURCES))
@@ -12,7 +12,7 @@ TEST_SOURCES = $(wildcard $(TEST_DIR)/*.c)
 TEST_OBJECTS = $(TEST_SOURCES:$(TEST_DIR)/%.c=$(OBJ_DIR)/%.o)
 TEST_EXECS = $(TEST_SOURCES:$(TEST_DIR)/%.c=$(OBJ_DIR)/%)
 
-all: $(OBJ_DIR) $(LIB) $(TARGET)
+build: $(OBJ_DIR) $(LIB) $(TARGET)
 
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
@@ -41,4 +41,4 @@ $(OBJ_DIR)/%: $(OBJ_DIR)/%.o $(LIB) | $(OBJ_DIR)
 clean:
 	rm -rf $(OBJ_DIR)
 
-.PHONY: all run utest clean
+.PHONY: build run utest clean
