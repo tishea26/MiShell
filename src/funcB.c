@@ -38,10 +38,10 @@ int execute_funB(char **argv) {
         static char *exe_argv[] = {
             "sh",
             "-c",
-            "find /usr/bin -type f -executable -print0 | "
-            "xargs -0 file -b | grep ELF",
+            "find /usr/bin -type f -executable -exec file {} + | grep ELF | cut -d: -f1",
             NULL
         };
+
         return exec_simple(exe_argv, NULL, NULL);
     }
 
