@@ -254,12 +254,14 @@ int mydump(char *pid, char *start, char *end, FILE *output){
     off_t size = endhex - starthex;
     if(size<=0){
         perror("negative or null size");
+        close(fd);
         return 0;
     }
 
     char *buffer = malloc(size*sizeof(char));
     if(!buffer){
         perror("buffer is null");
+        close(fd);
         return 0;
     }
     lseek(fd,starthex,SEEK_SET);
@@ -267,6 +269,8 @@ int mydump(char *pid, char *start, char *end, FILE *output){
 
     //Write all in output
     fwrite(buffer,1 ,n,output);
+    free(buffer);
+    close(fd);
     return 1;
 }
 
