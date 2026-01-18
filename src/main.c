@@ -93,7 +93,12 @@ int main(void){
             free_command(cmd);
             cmd = NULL;
             continue;
-        }               
+        } else if (cmd->type == CMD_ERROR) {
+            printf("error: the previous command is not supported.\n");
+            free_command(cmd);
+            cmd = NULL;
+            continue;
+        }
 
         /*6) Exécution des commandes internes ou externes */
         exec_plan_t plan = build_exec_plan(cmd);
