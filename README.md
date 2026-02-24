@@ -3,12 +3,11 @@
 ## Description
 MiShell est un shell minimaliste implémenté en C pour un projet de programmation système. Il prend en charge l'exécution de commandes de base, les pipes et les redirections en nombre limité, et des commandes personnalisées pour l'analyse système dans un environnement Linux.
 
-## Équipe
-Groupe 25 - 4 membres :
-- Boulahya Nada
+## Équipe :
+- [Nada](https://github.com/NNN123515)
 - Brumant Melvyn
-- Kulesza Marion
 - Tournadre Louis
+- Moi
 
 ## Structure du Projet
 Ce projet suit une structure classique de projet C :
